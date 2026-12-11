@@ -2,6 +2,11 @@
 
 function reset() {
   chunkClear();
+  if (LV == 3) l3Size(); /* nivel 3: mundo alto (patio + tejados) o largo (sueno) */
+  else {
+    LW = 112;
+    LH = 14;
+  }
   T = Array.from({ length: LH }, () => Array(LW).fill(0));
   coins = [];
   mice = [];
@@ -68,7 +73,8 @@ function reset() {
       })
     );
   };
-  if (LV == 2) {
+  if (LV == 3) build3(G, Pl, C, CR, M);
+  else if (LV == 2) {
     G(0, 18);
     G(21, 38);
     G(38, 50, 10);
@@ -175,6 +181,7 @@ function reset() {
     }
   }
   ex = { x: 109 * 16, y: SF[109] * 16 - 32, w: 16, h: 32 };
+  if (LV == 3) ex = l3Exit();
   pl = {
     x: 32,
     y: 165,
@@ -216,7 +223,7 @@ function reset() {
     ht: 0,
     t: 0
   };
-  if (LV == 2) {
+  if (LV >= 2) {
     boss.hp = 0;
     boss.t = 0;
   }
@@ -225,7 +232,7 @@ function reset() {
   shk = 0;
   safe = { x: 32, y: 165 };
   spawn = { x: 32, y: 165, sy: 176 };
-  cps = (LV == 2 ? [60] : [71]).map(t => ({
+  cps = (LV == 3 ? l3Cps() : LV == 2 ? [60] : [71]).map(t => ({
     cx: t * 16 + 8,
     gy: T.findIndex(r => r[t] == 1) * 16,
     on: 0,
@@ -235,6 +242,7 @@ function reset() {
   kills = 0;
   tm = 0;
   cam = 0;
-  camY = H - H / Z;
+  camY = LH * 16 - H / Z;
   toast = ['', 0];
+  if (LV == 3) l3Start(); /* coloca al gato, quita llave/pez/palanca y ajusta la camara */
 }

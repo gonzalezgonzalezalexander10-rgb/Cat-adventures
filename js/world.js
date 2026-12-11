@@ -10,6 +10,7 @@ function tileTop(i, y) {
   return h % 5 == 0 ? 'tile_top5' : 'tile_top0';
 }
 function tile(i, y, t) {
+  if (LV == 3) return tile3(i, y, t);
   const x = i * 16,
     yy = y * 16;
   if (t == 1) {
@@ -33,6 +34,7 @@ function tile(i, y, t) {
   }
 }
 function platforms(a, b) {
+  if (LV == 3) return platforms3(a, b);
   for (let y = 0; y < LH; y++)
     for (let i = a; i <= b; i++) {
       if (T[y][i] != 2 || (i > 0 && T[y][i - 1] == 2)) continue;
@@ -60,6 +62,7 @@ function platforms(a, b) {
 }
 function decor(a, b) {
   // arbustos y rocas detras del suelo (no solidos)
+  if (LV == 3) return decor3(a, b);
   for (let i = a; i <= b; i++) {
     if (SF[i] < 0) continue;
     const y = SF[i] * 16,

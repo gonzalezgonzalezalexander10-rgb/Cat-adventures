@@ -23,8 +23,8 @@ function menuScene() {
 /* Escenario estatico (suelo, plataformas, arbustos, reja) pintado una sola vez en bloques de 8 columnas y luego solo copiado: ~3 drawImage por fotograma en vez de ~150 */
 const CW = 8,
   CPX = CW * 16,
-  NCH = Math.ceil(LW / CW),
   CH = new Map();
+const nch = () => Math.ceil(LW / CW);
 const chunkClear = () => CH.clear();
 function buildChunk(k) {
   const q = BS * Z,
@@ -42,6 +42,7 @@ function buildChunk(k) {
     for (let y = 0; y < LH; y++)
       if (T[y][i] == 1) tile(i, y, 1);
       else if (T[y][i] == 3) gate(i, y);
+      else if (LV == 3 && T[y][i] > 3) tile3(i, y, T[y][i]);
   platforms(a, b);
   cx = sx;
   camR = sr;
@@ -50,6 +51,7 @@ function buildChunk(k) {
 function worldStatic() {
   const vw = W / Z,
     k0 = Math.max(0, Math.floor(cam / CPX)),
+    NCH = nch(),
     k1 = Math.min(NCH - 1, Math.floor((cam + vw) / CPX));
   for (let k = k0; k <= k1; k++) {
     let c = CH.get(k);
@@ -74,6 +76,7 @@ function level() {
   const a = Math.max(0, Math.floor(cam / 16) - 3),
     b = Math.min(LW - 2, Math.floor((cam + W) / 16) + 3);
   worldStatic();
+  if (LV == 3) l3Draw(); /* lamparas, pinchos, plataformas moviles, perseguidores del sueno */
   door();
   drawCps();
   items();
@@ -98,6 +101,7 @@ function level() {
     }
   }
   {
+    if (LV == 3) l3DrawFront(0);
     const cs = catSprite(p);
     if (!(p.inv > 0 && p.hurtT > 0.9 && ((now * 12) | 0) % 2))
       ent(p.star > 0 ? starSprite(cs) : cs, p.x + p.w / 2, p.y + p.h, p.face < 0);
@@ -135,6 +139,7 @@ function level() {
     cx.drawImage(A.pill_item, -m.ax, -m.h / 2, m.w, m.h);
     cx.restore();
   }
+  if (LV == 3) l3DrawFront(1);
   if (dbg) dbgDraw(a, b);
   cx.setTransform(BS, 0, 0, BS, 0, 0);
   Q = BS;

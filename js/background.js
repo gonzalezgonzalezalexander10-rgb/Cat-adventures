@@ -26,6 +26,7 @@ function bgLayer(id, f, al) {
 }
 const bgG = {};
 function bg() {
+  if (LV == 3) return bg3();
   const g =
     bgG[LV] ||
     (bgG[LV] = (() => {
@@ -56,7 +57,7 @@ function warm() {
   warmed = key;
   cx.save();
   cx.globalAlpha = 0.01;
-  const bgRe = LV == 2 ? /^bgn/ : /^bg\d/;
+  const bgRe = LV == 3 ? /^bg/ : LV == 2 ? /^bgn/ : /^bg\d$/;
   for (const k in A) {
     if (k.startsWith('bg') && !bgRe.test(k)) continue;
     try {

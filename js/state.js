@@ -1,9 +1,10 @@
 'use strict';
 
 /* ===== NIVEL Y ESTADO ===== */
-const LW = 112,
-  LH = 14,
-  ACC = 700,
+/* LW y LH son variables: el nivel 3 usa un mundo mas alto (patio + tejados) y el sueno uno mas largo */
+let LW = 112,
+  LH = 14;
+const ACC = 700,
   FR = 900,
   MAXV = 105,
   GR = 1000,
@@ -56,7 +57,10 @@ const MB_NAME = 'Mini Boss inicial',
   PJ_V = 270,
   PJ_G = 380; // persecucion max., descanso; lanzamiento del somnifero: velocidad y gravedad
 const BOSS_S = 2.4,
-  ready = () => hasKey && boss.hp <= 0 && mice.every(m => m.dead) && dogs.every(d => d.s == 'asleep');
+  ready = () =>
+    LV == 3
+      ? l3Ready()
+      : hasKey && boss.hp <= 0 && mice.every(m => m.dead) && dogs.every(d => d.s == 'asleep');
 /* Tiempo mareado = lo justo para llegar al somnifero (si no lo tienes), apuntar y lanzar una vez */
 const groggyTime = () => {
   if (hasPill || !pill) return 3.5;

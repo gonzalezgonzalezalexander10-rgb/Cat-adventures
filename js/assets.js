@@ -125,6 +125,7 @@ function build() {
   A.dogZ_dog_hurt3 = tint(A.dog_hurt3, 'saturate(.6) brightness(.8)');
   IMG.dogZ_dog_hurt3 = IMG.dog_hurt3;
   for (const k in A) if (/^star\d/.test(k)) delete A[k];
+  tints3(); /* variantes de color del nivel 3 (level3.js) */
   A.door0 = door_(false);
   A.door1 = door_(true);
   A.heart = heart('#ff4d6d');

@@ -14,7 +14,7 @@ function devMenu() {
   m.id = 'dev';
   m.className = 'scr';
   m.innerHTML =
-    '<div class="card"><h2>🛠 Modo desarrollador</h2><p>Teletransportarse a:</p><button data-l="1">Nivel 1 · Día ☀️</button><button data-l="2">Nivel 2 · Noche 🌙</button><button data-l="0">Cancelar</button></div>';
+    '<div class="card"><h2>🛠 Modo desarrollador</h2><p>Teletransportarse a:</p><button data-l="1">Nivel 1 · Día ☀️</button><button data-l="2">Nivel 2 · Noche 🌙</button><button data-l="3">Nivel 3 · Tejados 🏠</button><button data-l="4">Nivel 3 · Sueño 💤</button><button data-l="0">Cancelar</button></div>';
   document.body.appendChild(m);
   clearIn();
   m.onclick = e => {
@@ -22,7 +22,8 @@ function devMenu() {
     if (isNaN(l)) return;
     m.remove();
     if (l) {
-      LV = l;
+      LV = Math.min(l, 3);
+      L3dreamNow = l == 4; /* empezar directamente en el sueno (pruebas) */
       go('play');
     }
   };
@@ -66,7 +67,7 @@ $('#carr').onclick = () => {
 };
 $('#ctlsel').onchange = e => setCtl(e.target.value);
 $('#play').onclick = () => startLevel(1);
-$('#next').onclick = () => startLevel(2);
+$('#next').onclick = () => startLevel(LV + 1);
 $('#bctl').onclick = () => show('controls');
 $('#bset').onclick = () => show('settings');
 document.querySelectorAll('.back').forEach(b => (b.onclick = () => show('menu')));

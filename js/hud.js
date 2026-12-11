@@ -11,6 +11,7 @@ function hud() {
     cx.strokeRect(0, 0, W, H);
     txt('¡ALERTA! Mini boss', W / 2, 6, 'center');
   }
+  if (LV == 3 && hud3()) return; /* el nivel 3 tiene su propio HUD */
   cx.fillStyle = 'rgba(42,27,46,.5)';
   cx.fillRect(3, 3, 70, miniBoss ? 64 : 52);
   for (let i = 0; i < 3; i++) cx.drawImage(A[i < pl.lives ? 'heart' : 'heart_e'], 6 + i * 10, 6, 9, 8);

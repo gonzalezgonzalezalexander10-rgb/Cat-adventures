@@ -2,7 +2,9 @@
 
 /* ===== ACTUALIZACION ===== */
 function upd(dt) {
+  if (LV == 3 && l3Phase(dt)) return; /* aturdido, fundido al sueno o minijuego del sueno */
   const p = pl;
+  if (LV == 3) l3Pre(dt); /* plataformas moviles: arrastran al gato */
   p.pb = p.y + p.h;
   p.pvy = p.vy;
   const L = K.KeyA || K.ArrowLeft || TT.l,
@@ -10,6 +12,7 @@ function upd(dt) {
     held = K.Space || K.ArrowUp || K.KeyW || TT.j,
     D = K.KeyS || K.ArrowDown || TT.d;
   let d = (L ? -1 : 0) + (R ? 1 : 0);
+  if (LV == 3 && L3.ph == 'dream') d = dreamRun(); /* en el sueno el gato corre solo */
   tm += dt;
   p.hurtT += dt;
   p.jt -= dt;
@@ -46,6 +49,7 @@ function upd(dt) {
   p.hitX = 0;
   moveX(p, p.vx * dt);
   moveY(p, p.vy * dt);
+  if (LV == 3) l3Land(); /* aterrizar sobre plataformas moviles */
   if (p.inv > 0) p.inv -= dt;
   if (p.ground) {
     p.sy = p.y + p.h;
@@ -55,6 +59,7 @@ function upd(dt) {
     if (solid(Math.floor((p.x + 2) / 16), ty) && solid(Math.floor((p.x + p.w - 2) / 16), ty))
       safe = { x: p.x, y: p.y };
   }
+  if (LV == 3 && l3Post(dt)) return; /* pinchos, lamparas, caidas desde los tejados, sueno */
   if (p.y > LH * 16 + 24) {
     if (lose()) return;
     p.x = safe.x;
@@ -431,8 +436,13 @@ function upd(dt) {
   } else if (B.t > 0) B.t -= dt;
   if (ov(p, ex)) {
     if (ready()) {
-      win();
+      if (LV == 3) l3Door();
+      else win();
       return;
+    }
+    if (LV == 3) {
+      const n = L3.lamps.filter(l => l.on).length;
+      msg('Falta apagar ' + n + (n > 1 ? ' lámparas' : ' lámpara'));
     }
     const f = [];
     {
@@ -445,13 +455,12 @@ function upd(dt) {
       const dl = dogs.filter(d => d.s != 'asleep').length;
       if (dl) f.push(dl > 1 ? 'dormir a los ' + dl + ' chihuahuas' : 'dormir al chihuahua');
     }
-    msg('Falta: ' + f.join(', '));
+    if (LV != 3) msg('Falta: ' + f.join(', '));
   }
-  const vw = W / Z,
-    vh = H / Z,
-    sm = Math.min(1, dt * 6);
-  cam += (clamp(p.x + 6 - vw / 2 + (p.face * 24) / Z, 0, LW * 16 - vw) - cam) * sm;
-  camY += (clamp(p.y + p.h / 2 - vh * 0.6, 0, H - vh) - camY) * sm;
+  const sm = Math.min(1, dt * 6),
+    [tx, ty] = camTarget();
+  cam += (tx - cam) * sm;
+  camY += (ty - camY) * sm;
 }
 function win() {
   st = 'win';
@@ -467,8 +476,12 @@ function win() {
     '</b><br>Tiempo: <b>' +
     fm(tm) +
     '</b>';
-  $('#next').style.display = LV == 1 ? '' : 'none';
-  $('#win h2').textContent = LV == 1 ? '¡Nivel 1 completado!' : '¡Nivel 2 completado! ¡Ganaste!';
+  if (LV == 3)
+    $('#wstat').innerHTML +=
+      '<br>Lámparas apagadas: <b>' + L3.lamps.filter(l => !l.on).length + ' / ' + L3.lamps.length + '</b>';
+  $('#next').style.display = LV < 3 ? '' : 'none';
+  $('#win h2').textContent =
+    LV == 1 ? '¡Nivel 1 completado!' : LV == 2 ? '¡Nivel 2 completado!' : '¡Nivel 3 completado! ¡Mishi despertó!';
   [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => snd(f, f * 1.01, 0.18), i * 130));
   setTimeout(() => show('win'), 350);
 }

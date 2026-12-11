@@ -32,8 +32,9 @@ function moveY(e, d) {
 function snapCam() {
   const vw = W / Z,
     vh = H / Z;
-  cam = clamp(pl.x + 6 - vw / 2, 0, LW * 16 - vw);
-  camY = clamp(pl.y + pl.h / 2 - vh * 0.6, 0, H - vh);
+  const [tx, ty] = camTarget(0);
+  cam = tx;
+  camY = ty;
 }
 function lose() {
   pl.lives--;
@@ -94,5 +95,21 @@ function hurt(o) {
   p.vy = -170;
   shk = 0.25;
   return lose();
+}
+/* Objetivo de la camara (x, y). El nivel 3 limita la camara al patio o a los tejados */
+function camTarget(look = 1) {
+  const vw = W / Z,
+    vh = H / Z;
+  let x0 = 0,
+    x1 = LW * 16 - vw,
+    y0 = 0,
+    y1 = LH * 16 - vh;
+  if (LV == 3) [x0, x1, y0, y1] = l3CamBox(vw, vh, x1, y1);
+  /* en el sueno el gato va mas a la derecha para ver a los perseguidores */
+  const lx = LV == 3 && L3.dream ? pl.x - vw * 0.62 : pl.x + 6 - vw / 2 + (look * pl.face * 24) / Z;
+  return [
+    clamp(lx, x0, Math.max(x0, x1)),
+    clamp(pl.y + pl.h / 2 - vh * 0.6, y0, Math.max(y0, y1))
+  ];
 }
 const fm = t => String((t / 60) | 0).padStart(2, '0') + ':' + String((t % 60) | 0).padStart(2, '0');

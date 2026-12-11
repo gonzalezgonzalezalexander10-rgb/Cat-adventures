@@ -35,6 +35,7 @@ function starSprite(id) {
   return k;
 }
 function catSprite(p) {
+  if (p.dz > 0) return ((now * 3) | 0) % 2 ? 'cat_hurt2' : 'cat_hurt3'; /* aturdido (nivel 3, antes del sueno) */
   if (p.hurtT < 0.14) return 'cat_hurt0';
   if (p.hurtT < 0.34 || (p.hurtT < 0.7 && !p.ground)) return 'cat_hurt1';
   if (!p.ground) {
