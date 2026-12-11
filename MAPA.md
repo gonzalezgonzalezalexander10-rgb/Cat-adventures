@@ -8,7 +8,7 @@ Cat-adventures/
 ├── index.html      (carga el CSS y los JS; ver «Probar / publicar»)
 ├── MAPA.md
 ├── css/style.css
-├── js/             (21 archivos, ver tabla)
+├── js/             (23 archivos, ver tabla)
 └── sprites/        (PNG: gato, ratones, chihuahuas, tileset, fondos, llave, bandera, somnífero)
 ```
 
@@ -26,7 +26,7 @@ Cat-adventures/
 | `somnifero_sprite.png` | `pill_item` | `world.js` → `items()` (en el suelo) y `scenes.js` → `level()` (lanzado) |
 
 `SPR` guarda `[hoja, sx, sy, sw, sh, ancho, alto, anclaje-x]`: recorte en píxeles de la imagen y tamaño en el juego. Para cambiar el tamaño de un objeto se modifican `ancho` y `alto`.
-`tileset_level_2_part1/2.png` están en `sprites/` pero el juego todavía no los usa.
+Las hojas 20-25 son del nivel 3: `Tileset nivel 3.png` (ids `r3*`), `Nivel 3 imagen 1/2/3.png` (fondos `bg3h`, `bg3r1`, `bg3r2`) y `tileset_level_2_part1/2.png` (ids `l2*`: farola, cajas, barril, bloques del sueño).
 
 ## Cómo pedir cambios (ahorra créditos)
 Di el archivo y el cambio, y pasa **solo ese archivo** (+ este mapa). Ejemplos:
@@ -56,11 +56,21 @@ Di el archivo y el cambio, y pasa **solo ese archivo** (+ este mapa). Ejemplos:
 | 16 | `js/scenes.js` | Escena del menú, escenario estático en bloques, `level()` (dibujo del nivel completo) | `menuScene level worldStatic buildChunk` |
 | 17 | `js/enemies.js` | Dibujo de chihuahuas / mini boss | `drawDog drawMiniBoss excl` |
 | 18 | `js/hud.js` | HUD (vidas, monedas, avisos) y hitboxes de depuración | `hud dbgDraw` |
+| 18b | `js/level3.js` | **Nivel 3, secciones 1 y 2**: patio con la casa, ascensor, tejados, lámparas, pinchos, plataformas móviles, HUD y fondo del nivel 3 | `L3 build3 l3Start l3Pre l3Land l3Post l3Draw bg3 hud3 tints3` |
+| 18c | `js/dream.js` | **Nivel 3, sección 3**: el sueño (carrera automática, 3 chihuahuas + ratón gigante, bandera final) | `DR_* dreamBuild dreamStart dreamPost chasersDraw` |
 | 19 | `js/menus.js` | Pantallas, botones, menú de desarrollador, calidad gráfica | `show go fit startLevel setQuality devMenu` |
 | 20 | `js/fullscreen.js` | Pantalla completa y orientación horizontal (Android) | `immersive isAndroid` |
 | 21 | `js/main.js` | Bucle principal y **arranque** (debe cargarse el último) | `loop` |
 
 CSS: `css/style.css` (variables de color, menús/tarjetas, barra de carga, controles táctiles, aviso de rotación).
+
+## Nivel 3 (resumen)
+- `LW` y `LH` ya **no son constantes**: el nivel 3 usa 168×28 (filas 0-13 tejados, 14-27 patio) y el sueño 206×14.
+- Casillas del nivel 3: 1 tejado/suelo, 2 tablón, 4 caja, 5 sólido invisible (patio), 6 chimenea 2×2.
+- Fases (`L3.ph`): `play` → `stun` (gato mareado) → `fade` → `dream` (`caught` si te atrapan) → `end` → `done`.
+- Ajustes del sueño en `dream.js`: `DR_GAP0`, `DR_GAPMAX`, `DR_V0`, `DR_VUP` (dificultad de la persecución).
+- La lámpara del patio llama al ascensor; la puerta del tejado solo se abre con las 7 lámparas apagadas.
+- `index.html`: el arreglo `JS` debe incluir `'level3', 'dream'` justo después de `'hud'`.
 
 ## Funciones/variables que cruzan archivos (cuidado al renombrar)
 - Estado compartido de `state.js`: lo usan `aim.js`, `level.js`, `physics.js`, `update.js`, `scenes.js`, `enemies.js`, `hud.js` y `menus.js`.
